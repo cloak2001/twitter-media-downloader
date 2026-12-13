@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twitter / X Media Downloader</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Twitter / X Media Downloader</h1>
+          <p class="subtitle">Paste any post link to grab videos &amp; GIFs instantly</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="tool-pills" id="toolPills">
+          <span class="pill" id="pillYtdlp" title="yt-dlp status">yt-dlp</span>
+          <span class="pill" id="pillFfmpeg" title="ffmpeg status">ffmpeg</span>
+        </div>
+        <button type="button" class="btn btn-secondary" id="openFolderBtn" title="Open download folder">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          </svg>
+          Open Folder
+        </button>
+        <button type="button" class="btn btn-secondary" id="settingsBtn" title="Settings">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          Settings
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="card paste-card">
+        <form id="inspectForm" class="paste-row">
+          <div class="input-wrap">
+            <input
+              type="text"
+              id="urlInput"
+              placeholder="Paste a Twitter / X link (e.g. https://x.com/user/status/123456789)..."
+              autocomplete="off"
+              spellcheck="false"
+              autofocus
+            />
+            <button type="button" class="clear-btn hidden" id="clearInputBtn" title="Clear">&times;</button>
+          </div>
+          <button type="button" class="btn btn-secondary" id="pasteBtn" title="Paste from clipboard and load">
+            Paste Link
+          </button>
+          <button type="submit" class="btn btn-primary" id="fetchBtn">
+            Fetch Media
+          </button>
+        </form>
+
+        <div class="quick-options">
+          <label class="toggle-label">
+            <input type="checkbox" id="autoDownloadToggle" />
+            <span>Auto-download immediately when pasted</span>
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="clipboardWatchToggle" />
+            <span>Watch clipboard for copied X/Twitter links</span>
+          </label>
+          <span class="save-path-hint" id="savePathHint">Saving to: ...</span>
+        </div>
+
+        <div class="status-banner hidden" id="statusBanner"></div>
+      </section>
+
+      <section class="card preview-card hidden" id="previewSection">
+        <div class="tweet-header">
+          <div>
+            <div class="tweet-author" id="tweetAuthor"></div>
+            <p class="tweet-text" id="tweetText"></p>
+          </div>
+          <span class="extractor-badge" id="extractorBadge"></span>
+        </div>
+        <div class="media-grid" id="mediaGrid"></div>
+      </section>
+
+      <section class="card downloads-card">
+        <div class="section-header">
+          <h2>Downloads</h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="clearHistoryBtn">Clear History</button>
+        </div>
+        <div id="downloadsList" class="downloads-list">
+          <div class="empty-state">
+            Paste a Twitter or X link above to download a video or GIF.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Settings</h2>
+        <button type="button" class="clear-btn" id="closeSettingsBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="settingDownloadDir">Download Folder</label>
+          <div class="folder-row">
+            <input type="text" id="settingDownloadDir" />
+            <button type="button" class="btn btn-secondary" id="browseFolderBtn">Browse...</button>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="settingGifOutput">Default for Twitter GIFs</label>
+            <select id="settingGifOutput">
+              <option value="mp4">MP4 Video (Original Quality, small)</option>
+              <option value="gif">Animated .GIF (Converted via ffmpeg)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="settingCookiesBrowser">Browser Cookies (for private/NSFW)</label>
+            <select id="settingCookiesBrowser">
+              <option value="">None (Public tweets only)</option>
+              <option value="edge">Microsoft Edge</option>
+              <option value="chrome">Google Chrome</option>
+              <option value="firefox">Mozilla Firefox</option>
+              <option value="brave">Brave</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="settingGifFps">.GIF Frame Rate (FPS)</label>
+            <select id="settingGifFps">
+              <option value="10">10 FPS (Smallest file)</option>
+              <option value="15">15 FPS (Balanced)</option>
+              <option value="20">20 FPS (Smooth)</option>
+              <option value="24">24 FPS (Ultra smooth)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="settingGifWidth">.GIF Width</label>
+            <select id="settingGifWidth">
+              <option value="360">360px (Compact)</option>
+              <option value="480">480px (Standard)</option>
+              <option value="720">720px (HD)</option>
+              <option value="0">Original Width</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="status-banner hidden" id="settingsStatus"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelSettingsBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
